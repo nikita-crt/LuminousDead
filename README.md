@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="docs/assets/luminous-dead.png" alt="Luminous Dead" width="120" />
+</p>
+
 # Luminous Dead
 
 [![Latest Release](https://img.shields.io/github/v/release/nikita-crt/LuminousDead?color=56b89a&style=flat-square)](https://github.com/nikita-crt/LuminousDead/releases/latest)
@@ -22,17 +26,17 @@ Native **PSP (`480×272`), PPSSPP, Linux & Windows** port and Digital Museum for
 3. Choose your PSP drive or a local output folder and click **Build & Install**.
 
 ## Luminous Series
-| Project | Game | Engine / Archive |
-| :--- | :--- | :--- |
-| [LuminousRabbit](https://github.com/nikita-crt/LuminousRabbit) | *Yosuga no Sora* | KiriKiri 2 (`.xp3`) |
-| [LuminousRabbits](https://github.com/nikita-crt/LuminousRabbits) | *Haruka na Sora* | Entis GLS (`.noa`) |
-| [LuminousSong](https://github.com/nikita-crt/LuminousSong) | *Saya no Uta* | Nitroplus (`NPA\x01`) |
-| [LuminousMilk](https://github.com/nikita-crt/LuminousMilk) | *Milk inside a bag of milk* | Ren'Py (`RPA-3.0`) |
-| [LuminousProhibited](https://github.com/nikita-crt/LuminousProhibited) | *euphoria* | YU-RIS (`YPF v474`) |
-| [LuminousBlack](https://github.com/nikita-crt/LuminousBlack) | *Bible Black* | ActiveSoft (`A98SYS`) |
-| [LuminousAgape](https://github.com/nikita-crt/LuminousAgape) | *Maggot Baits* | YU-RIS (`YPF v481`) |
-| **LuminousDead** | ***Dead Days*** | **YU-RIS (`YPF v500`)** |
-| [LuminousHub](https://github.com/nikita-crt/LuminousHub) | All-in-one PSP updater | Python / `tkinter` |
 
+| Project | Target | Themes | Latest |
+| --- | --- | --- | --- |
+| **[Luminous Rabbit](https://github.com/nikita-crt/LuminousRabbit)** | *Yosuga no Sora* (KiriKiri 2) | Sora Summer / Twilight Haruka | `v1.9.15` |
+| **[Luminous Rabbits](https://github.com/nikita-crt/LuminousRabbits)** | *Haruka na Sora* (Entis GLS) | Sora Summer / Twilight Haruka | `v0.1.9` |
+| **[Luminous Song](https://github.com/nikita-crt/LuminousSong)** | *Saya no Uta* (Nitroplus NPA) | Crimson Song / Saya Mist | `v0.1.8` |
+| **[Luminous Milk](https://github.com/nikita-crt/LuminousMilk)** | *Milk inside a bag of milk* (Ren'Py) | Milk Void / Milk Static | `v0.1.7` |
+| **[Luminous Prohibited](https://github.com/nikita-crt/LuminousProhibited)** | *euphoria* (YU-RIS v474) | Prohibited Slate / Clinical White | `v0.1.5` |
+| **[Luminous Black](https://github.com/nikita-crt/LuminousBlack)** | *Bible Black* (ActiveSoft A98) | Obsidian Gold / Crimson Ritual | `v0.1.5` |
+| **[Luminous Agape](https://github.com/nikita-crt/LuminousAgape)** | *Maggot Baits* (YU-RIS v481) | Agape Crimson | `v0.1.1` |
+| **[Luminous Dead](https://github.com/nikita-crt/LuminousDead)** | *Dead Days* (YU-RIS v500) | Dead Ash | `v0.1.1` |
+| **[Luminous Hub](https://github.com/nikita-crt/LuminousHub)** | All-in-one PSP `EBOOT.PBP` Updater | Detects PSP & updates all 8 + self-update | `v0.1.3` |
 ## License
 MIT — see [LICENSE](LICENSE).
