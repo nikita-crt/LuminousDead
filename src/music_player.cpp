@@ -86,9 +86,9 @@ void draw_cloud_soft(SDL_Renderer *r, int cx, int cy, int scale, float alpha_mul
 
 void draw_landscape(SDL_Renderer *r, float elapsed, bool is_playing, bool sora_sky) {
     (void)sora_sky;
-    const Col top = {6, 10, 18, 255};
-    const Col mid = {14, 24, 42, 255};
-    const Col hor = {26, 48, 76, 255};
+    const Col top = {6, 12, 11, 255};
+    const Col mid = {12, 26, 23, 255};
+    const Col hor = {22, 50, 44, 255};
     for (int y = 0; y < 180; y += 2) {
         const float t = static_cast<float>(y) / 180.f;
         const Col sky = (t < 0.62f) ? lerp_col(top, mid, t / 0.62f) : lerp_col(mid, hor, (t - 0.62f) / 0.38f);
@@ -96,17 +96,17 @@ void draw_landscape(SDL_Renderer *r, float elapsed, bool is_playing, bool sora_s
     }
 
     // Soft atmospheric moon / beacon glow
-    ui_fill_circle(r, 348, 42, 46, {54, 142, 218, 30});
-    ui_fill_circle(r, 348, 42, 28, {54, 142, 218, 30});
-    ui_fill_circle(r, 348, 42, 13, {182, 226, 255, 76});
+    ui_fill_circle(r, 348, 42, 46, {86, 184, 154, 30});
+    ui_fill_circle(r, 348, 42, 28, {86, 184, 154, 30});
+    ui_fill_circle(r, 348, 42, 13, {186, 240, 224, 76});
 
     // Distant silhouette ridges
     for (int x = 0; x < kScreenW; x += 2) {
         const float fx = static_cast<float>(x);
         const float h = 32.f + 14.f * std::sin(fx * 0.015f + 0.8f) + 8.f * std::sin(fx * 0.033f + 1.9f);
         const int top_y = 168 - static_cast<int>(h);
-        ui_fill(r, x, top_y, 2, kScreenH - top_y, {14, 24, 38, 255});
-        ui_fill(r, x, top_y, 2, 2, {96, 178, 236, 155});
+        ui_fill(r, x, top_y, 2, kScreenH - top_y, {10, 22, 20, 255});
+        ui_fill(r, x, top_y, 2, 2, {76, 172, 144, 155});
     }
 
     // Foreground horizon
@@ -114,19 +114,19 @@ void draw_landscape(SDL_Renderer *r, float elapsed, bool is_playing, bool sora_s
         const float fx = static_cast<float>(x);
         const float h = 22.f + 11.f * std::sin(fx * 0.021f + 2.6f) + 5.f * std::cos(fx * 0.048f);
         const int top_y = 188 - static_cast<int>(h);
-        ui_fill(r, x, top_y, 2, kScreenH - top_y, {8, 14, 24, 255});
-        ui_fill(r, x, top_y, 2, 2, {72, 138, 198, 155});
+        ui_fill(r, x, top_y, 2, kScreenH - top_y, {7, 15, 13, 255});
+        ui_fill(r, x, top_y, 2, 2, {54, 128, 108, 155});
     }
 
     // Lower deck gradient
     for (int y = 188; y < kScreenH; y += 2) {
         const float t = static_cast<float>(y - 188) / static_cast<float>(kScreenH - 188);
-        ui_fill(r, 0, y, kScreenW, 2, lerp_col({12, 20, 32, 255}, {4, 7, 12, 255}, t));
+        ui_fill(r, 0, y, kScreenW, 2, lerp_col({10, 20, 18, 255}, {4, 8, 7, 255}, t));
     }
 
     // Subtle atmospheric horizon lines
     for (int i = 0; i < 4; ++i) {
-        ui_fill(r, 0, 200 + i * 16, kScreenW, 1, {112, 196, 255, 68});
+        ui_fill(r, 0, 200 + i * 16, kScreenW, 1, {86, 184, 154, 68});
     }
 
     // Floating themed motes
@@ -252,7 +252,7 @@ void draw_transport_bar(SDL_Renderer *r, int dx, int dy, int dw, bool is_playing
     const int by = py + 11;
     auto btn = [&](int x, int w, const char *lbl, bool accent_on) {
         const Col bg = accent_on ? Col{86, 178, 244, 255} : Col{18, 28, 44, 242};
-        const Col out = accent_on ? Col{112, 196, 255, 218} : Col{96, 168, 226, 215};
+        const Col out = accent_on ? Col{86, 184, 154, 218} : Col{62, 138, 116, 215};
         ui_fill_round_rect(r, x, by, w, 20, 9, bg);
         ui_stroke_round_rect(r, x, by, w, 20, 9, out);
         st.draw_center(x + w / 2, by + 3, lbl, accent_on ? Col{255, 255, 255, 255} : Col{232, 244, 255, 255},
@@ -269,7 +269,7 @@ void draw_playlist(SDL_Renderer *r, int px, int py, int pw, int ph,
                    const std::vector<const MuseumEntry *> &items, MusicPlayerState &state,
                    const std::string &playing_name, const Museum &museum, float anim_t) {
     SoftText &st = soft_text();
-    ui_draw_double_card(r, px, py, pw, ph, 12, {12, 18, 30, 240}, {112, 196, 255, 218}, {68, 128, 184, 118},
+    ui_draw_double_card(r, px, py, pw, ph, 12, {9, 18, 16, 240}, {86, 184, 154, 218}, {46, 112, 92, 118},
                         {4, 4, 8, 130});
 
     char hdr[48];
@@ -283,7 +283,7 @@ void draw_playlist(SDL_Renderer *r, int px, int py, int pw, int ph,
     std::snprintf(counts, sizeof counts, "%zuB · %zuS", museum.bgm_count(), museum.se_count());
     const int cw = st.measure_width(counts, 10, FontKind::Body);
     st.draw(px + pw - cw - 12, py + 7, counts, {152, 192, 228, 255}, 10, FontKind::Body);
-    ui_draw_lace_divider(r, px + 10, py + 24, pw - 20, {76, 134, 188, 185}, {112, 196, 255, 205});
+    ui_draw_lace_divider(r, px + 10, py + 24, pw - 20, {46, 112, 92, 185}, {86, 184, 154, 205});
 
     if (items.empty()) {
         st.draw_center(px + pw / 2, py + 72, "No .ogg tracks found", {72, 108, 104, 255}, 11, FontKind::Body);
@@ -659,7 +659,7 @@ void render_music_player_2000s(SDL_Renderer *r, const Museum &museum, const VnEn
 
     // Bottom themed footer bar
     ui_fill(r, 0, kScreenH - 22, kScreenW, 22, {8, 12, 20, 238});
-    ui_fill(r, 0, kScreenH - 22, kScreenW, 1, {112, 196, 255, 185});
+    ui_fill(r, 0, kScreenH - 22, kScreenW, 1, {86, 184, 154, 185});
     ui_draw_prompt_bar_center(r, kScreenW / 2, kScreenH - 11,
                               {
                                   {ButtonIcon::Cross, "Play"},

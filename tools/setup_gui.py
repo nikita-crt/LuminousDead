@@ -67,7 +67,7 @@ def resource_dir() -> Path:
 
 
 def app_dir() -> Path:
-    env_dir = os.environ.get("LUMINOUS_PROHIBITED_APP_DIR")
+    env_dir = os.environ.get("LUMINOUS_DEAD_APP_DIR")
     if env_dir:
         return Path(env_dir)
     if getattr(sys, "frozen", False):
@@ -294,15 +294,15 @@ def launch_gui() -> int:
     import tkinter as tk
     from tkinter import filedialog, messagebox, ttk
 
-    # Dead Ash (Dead Days) palette
-    BG = "#080B12"
-    PANEL = "#101724"
-    HEADER = "#1C2E48"
-    HEADER_BTN = "#274166"
-    TEXT = "#EEF6FF"
-    MUTED = "#A6C2DF"
-    MINT = "#8FD8C2"
-    ACCENT = "#3878B8"
+    # Dead Ash palette
+    BG = "#070D0C"
+    PANEL = "#0E1A17"
+    HEADER = "#183B33"
+    HEADER_BTN = "#245449"
+    TEXT = "#E8F8F2"
+    MUTED = "#A8CEC2"
+    MINT = "#84E0C0"
+    ACCENT = "#56B89A"
 
     root = tk.Tk()
     root.title(f"Luminous Dead Setup v{APP_VERSION} — Dead Days PSP & PC")

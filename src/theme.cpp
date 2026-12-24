@@ -23,26 +23,26 @@ UiColor lerp_c(UiColor a, UiColor b, float t) {
 }
 
 const UiTheme kTwilightLaceTheme{
-    ThemeId::NightRabbit, "Dead Ash",   "Obsidian steel & ice cyan", false,
-    {8, 11, 18, 255},                                               // deep clinical obsidian
-    {22, 34, 52, 255},                                              // cold steel-slate horizon
-    {238, 246, 255, 255},                                           // crisp fluorescent ice title
-    {4, 6, 12, 205},      {238, 246, 255, 255},                     // crisp ice-ivory text
-    {176, 206, 236, 255},                                           // muted steel blue
-    {112, 196, 255, 255},                                           // electric ice-cyan accent
-    {152, 168, 224, 255},                                           // cold periwinkle
-    {242, 194, 148, 255},                                           // subtle warning amber
-    {148, 226, 204, 255},                                           // sterile pale mint
-    {248, 122, 134, 255},                                           // alert coral
-    {24, 42, 68, 236},    {12, 18, 30, 242},                        // dark obsidian glass
-    {112, 196, 255, 112},                                           // ice-cyan hairline border
-    {4, 6, 12, 132},      {14, 22, 36, 238},    {34, 66, 102, 248}, // selected steel-cyan button
-    {132, 204, 255, 210}, {74, 136, 192, 178},  {26, 48, 76, 226},           {104, 176, 236, 128},
-    {168, 216, 255, 188}, {8, 12, 22, 238},     {10, 16, 28, 224},           {228, 242, 255, 255},
-    {156, 208, 252, 255}, {14, 22, 36, 234}, // logo card backing
-    {116, 194, 255, 205},                    // logo card ice-cyan border
-    {148, 208, 255, 230},                    // icy ribbon bow
-    {240, 248, 255, 255},                    // pearl center
+    ThemeId::NightRabbit, "Dead Ash",          "Smoked ash & bio-emerald", false,
+    {7, 13, 12, 255},                                                // deep ash-obsidian
+    {16, 36, 32, 255},                                               // muted bio-teal horizon
+    {232, 248, 242, 255},                                            // crisp pale mint-ivory title
+    {4, 9, 8, 210},       {234, 248, 244, 255},                      // crisp mint-ivory text
+    {168, 206, 194, 255},                                            // clear ash-sage muted
+    {86, 184, 154, 255},                                             // vivid Dead Ash emerald (#56B89A)
+    {108, 162, 176, 255},                                            // cool mineral teal
+    {234, 198, 132, 255},                                            // faded warning ochre
+    {132, 224, 192, 255},                                            // pale bio-mint ok
+    {242, 114, 118, 255},                                            // alert rust-coral
+    {18, 42, 36, 238},    {10, 20, 18, 244},                         // dark ash-emerald glass
+    {86, 184, 154, 126},                                             // emerald hairline border
+    {4, 9, 8, 136},       {12, 24, 21, 240},    {26, 68, 56, 248},   // selected emerald button
+    {106, 204, 174, 215}, {58, 132, 110, 182},  {18, 46, 38, 228},   {86, 184, 154, 128},
+    {146, 224, 198, 192}, {8, 16, 14, 240},     {10, 20, 18, 226},   {220, 244, 236, 255},
+    {136, 214, 190, 255}, {12, 24, 21, 236},                         // logo card backing
+    {86, 184, 154, 208},                                             // logo card emerald border
+    {114, 208, 180, 230},                                            // emerald ribbon
+    {234, 250, 244, 255},                                            // pale center
 };
 
 const UiTheme kSoraSummerTheme{
@@ -98,20 +98,20 @@ void draw_twilight_lace_sky(SDL_Renderer *r, const UiTheme &theme, const std::ve
         const float t = static_cast<float>(y) / static_cast<float>(kScreenH);
         ui_fill(r, 0, y, kScreenW, 2, lerp_c(theme.bg_top, theme.bg_bottom, t));
     }
-    // Soft crimson atmospheric halo
-    ui_fill_circle(r, 404, 52, 64, {36, 98, 152, 28});
-    ui_fill_circle(r, 404, 52, 38, {82, 168, 232, 34});
-    ui_fill_circle(r, 404, 52, 16, {196, 234, 255, 80});
+    // Soft Dead Ash atmospheric halo
+    ui_fill_circle(r, 404, 52, 64, {28, 92, 76, 30});
+    ui_fill_circle(r, 404, 52, 38, {86, 184, 154, 34});
+    ui_fill_circle(r, 404, 52, 16, {192, 244, 228, 80});
 
     if (!animate)
         return;
     for (const StarPoint &s : stars) {
         const float pulse = 0.35f + 0.65f * (0.5f + 0.5f * std::sin(time * s.speed + s.phase));
         const std::uint8_t a = static_cast<std::uint8_t>(pulse * 185.f);
-        ui_fill_circle(r, static_cast<int>(s.x), static_cast<int>(s.y), s.size, {178, 224, 255, a});
+        ui_fill_circle(r, static_cast<int>(s.x), static_cast<int>(s.y), s.size, {166, 230, 210, a});
         if (s.size >= 2 && pulse > 0.72f) {
             ui_draw_diamond(r, static_cast<int>(s.x), static_cast<int>(s.y), 3,
-                            {216, 240, 255, static_cast<std::uint8_t>(a / 2)});
+                            {214, 248, 238, static_cast<std::uint8_t>(a / 2)});
         }
     }
 }

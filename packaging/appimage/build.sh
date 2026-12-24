@@ -110,7 +110,7 @@ case "${1:-}" in
     exec "$HERE/usr/bin/pc_bin/LuminousDead" "$@"
     ;;
   *)
-    export LUMINOUS_PROHIBITED_APP_DIR="$HERE/usr/bin"
+    export LUMINOUS_DEAD_APP_DIR="$HERE/usr/bin"
     if [ -z "${SSL_CERT_FILE:-}" ]; then
       for ca in /etc/ssl/certs/ca-certificates.crt /etc/pki/tls/certs/ca-bundle.crt /etc/ssl/ca-bundle.pem /etc/ssl/cert.pem; do
         if [ -f "$ca" ]; then
