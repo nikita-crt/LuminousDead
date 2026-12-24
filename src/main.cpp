@@ -63,7 +63,7 @@ namespace {
 
 constexpr int kScreenW = 480;
 constexpr int kScreenH = 272;
-constexpr const char *kVersion = "0.1.0";
+constexpr const char *kVersion = "0.1.1";
 
 // Lightweight crash log + unclean-exit breadcrumb (works on PSP, Linux & Windows).
 // Keeps crash.log at <data_dir>/crash.log and tracks last state in <data_dir>/last_session.txt.
@@ -469,12 +469,11 @@ struct FlowNode {
 };
 
 static const FlowNode kFlowNodes[] = {
-    {"yst00145", "Prologue", 0, 0, 0},      {"yst00148", "Act I: Start", 0, 1, 1},
-    {"yst00419", "Act II: Depth", 0, 2, 2}, {"yst00539", "Dark Route", 0, 3, 5},
-    {"yst00448", "Nemu Route", 1, 0, 1},    {"yst00481", "Kanae Route", 1, 1, 3},
-    {"yst00489", "Rin Route", 1, 2, 4},     {"yst00508", "Rika Route", 1, 3, 2},
-    {"yst00525", "Natsuki Route", 1, 4, 3}, {"yst00473", "Kanae True", 2, 0, 3},
-    {"yst00574", "Nemu True", 2, 1, 1},     {"yst00589", "True Ending", 2, 2, 5},
+    {"yst00183", "Prologue", 0, 0, 0},     {"yst00207", "Chapter I", 0, 1, 1},
+    {"yst00232", "Chapter II", 0, 2, 2},   {"yst00261", "Chapter III", 0, 3, 5},
+    {"yst00290", "Outbreak", 1, 0, 1},     {"yst00319", "Fracture", 1, 1, 3},
+    {"yst00343", "Shelter", 1, 2, 4},      {"yst00368", "Finale", 1, 3, 2},
+    {"yst00393", "Epilogue", 2, 0, 5},
 };
 constexpr int kFlowNodeCount = static_cast<int>(sizeof(kFlowNodes) / sizeof(kFlowNodes[0]));
 
@@ -1169,7 +1168,7 @@ void render_scripts_room(SDL_Renderer *r, const RoomInfo &room, const lr::Museum
     char line[80];
     std::snprintf(line, sizeof line, "Compiled LRVN v1 scripts ready: %zu", museum.script_count());
     st.draw(36, 194, line, museum.script_count() > 0 ? t.mint : t.gold, 11, lr::FontKind::Body);
-    st.draw(36, 212, "Press Play on Home to start at yst00145 or resume save.dat.", t.muted, 10,
+    st.draw(36, 212, "Press Play on Home to start at yst00183 or resume save.dat.", t.muted, 10,
             lr::FontKind::Body);
 }
 
