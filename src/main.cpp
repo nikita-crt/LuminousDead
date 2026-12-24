@@ -2978,7 +2978,7 @@ int main(int argc, char **argv) {
                 const float cycle = std::fmod(elapsed, sample.size() / sample_cps + 1.2f);
                 vis_sample = static_cast<std::size_t>(cycle * sample_cps);
             }
-            lr::draw_styled_textbox(renderer, t, box_prefs, "Nemu", sample, elapsed, true, false, vis_sample);
+            lr::draw_styled_textbox(renderer, t, box_prefs, "Aira", sample, elapsed, true, false, vis_sample);
         }
 
         SDL_RenderPresent(renderer);
