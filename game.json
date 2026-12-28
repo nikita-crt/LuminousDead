@@ -1,0 +1,13 @@
+{
+  "slug": "LuminousDead",
+  "title": "Luminous Dead",
+  "desktop_name": "Luminous Dead Setup",
+  "desktop_comment": "Install Dead Days on PSP and PC (bring your own game data)",
+  "game_name": "Dead Days",
+  "engine": "YU-RIS v500",
+  "accent": "#56B89A",
+  "min_scripts": 200,
+  "has_voices": true,
+  "has_videos": true,
+  "video_source": "op.ypf"
+}
