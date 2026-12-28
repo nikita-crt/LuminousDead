@@ -28,8 +28,10 @@ from urllib.request import Request, urlopen
 TOOLS_DIR = Path(__file__).resolve().parent
 if str(TOOLS_DIR) not in sys.path:
     sys.path.insert(0, str(TOOLS_DIR))
+if hasattr(sys, "_MEIPASS") and sys._MEIPASS not in sys.path:
+    sys.path.insert(0, sys._MEIPASS)
 
-APP_VERSION = "0.1.3"
+APP_VERSION = "0.1.4"
 GITHUB_REPO = "nikita-crt/LuminousDead"
 RELEASES_API_URL = f"https://api.github.com/repos/{GITHUB_REPO}/releases/latest"
 RELEASES_PAGE_URL = f"https://github.com/{GITHUB_REPO}/releases"
@@ -229,13 +231,15 @@ def run_conversion(
         log(f"Ready: {len(known_bgm)} BGM tracks, {len(known_se)} SFX.")
 
         known_voices: set[str] = set()
-        if include_voices and (pac / "vo.ypf").is_file():
-            progress(0.22, "Packing vo.ypf -> voice.pak (~9,446 voices)...")
-            known_voices = bed.build_voices(pac / "vo.ypf", data_out / "voice.pak", tmp)
+        vo_paths = [p for p in (pac / "vo.ypf", pac / "vof.ypf") if p.is_file()]
+        if include_voices and vo_paths:
+            progress(0.22, "Packing vo.ypf + vof.ypf -> voice.pak (~8,211 voices)...")
+            known_voices = bed.build_voices(vo_paths, data_out / "voice.pak", tmp)
             log(f"Packed {len(known_voices)} voice lines into voice.pak.")
-        elif (pac / "vo.ypf").is_file():
-            vo = ypf_extract.YpfArchive(pac / "vo.ypf")
-            known_voices = {Path(e.name.replace("\\", "/")).stem.lower() for e in vo.entries if e.name.lower().endswith(".ogg")}
+        elif vo_paths:
+            for vp in vo_paths:
+                vo = ypf_extract.YpfArchive(vp)
+                known_voices |= {Path(e.name.replace("\\", "/")).stem.lower() for e in vo.entries if e.name.lower().endswith(".ogg")}
 
         progress(0.48, "Converting cg.ypf (BGs, CGs & sprites)...")
         known_bgs, known_chars = bed.build_images(pac / "cg.ypf", data_out / "bg", data_out / "char", workers)

@@ -81,6 +81,7 @@ PY="${PYTHON:-python3}"
   --distpath "$SETUP_STAGE/dist" \
   --workpath "$SETUP_STAGE/build" \
   --specpath "$SETUP_STAGE" \
+  --paths "$ROOT/tools" \
   --collect-data certifi \
   --add-data "$ROOT/tools/ypf_extract.py:." \
   --add-data "$ROOT/tools/ystb_compile.py:." \
