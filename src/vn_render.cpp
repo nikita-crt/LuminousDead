@@ -294,31 +294,31 @@ void draw_styled_textbox(SDL_Renderer *r, const UiTheme &theme, const TextBoxPre
     }
 
     if (prefs.style == BoxStyleId::Original) {
-        // Dead Days (CLOCKUP) PC style: toxic ash-emerald translucent box with crisp bio-teal hairline border.
-        bw = 468;
-        bh = (prefs.size == BoxSizeId::Compact) ? 58 : ((prefs.size == BoxSizeId::Large) ? 90 : 74);
-        const int bx = (kScreenW - bw) / 2;
-        const int by = kScreenH - bh - (prefs.show_quick_bar ? 15 : 4);
+        // Dead Days (CLOCKUP) PC style: full-width frameless smoky-black strip with soft top fade,
+        // frameless outlined speaker name, and crisp white outlined dialogue text.
+        bw = kScreenW;
+        bh = (prefs.size == BoxSizeId::Compact) ? 62 : ((prefs.size == BoxSizeId::Large) ? 94 : 78);
+        const int bx = 0;
+        const int by = kScreenH - bh - (prefs.show_quick_bar ? 15 : 0);
         const std::uint8_t bg_a =
-            static_cast<std::uint8_t>(std::max(100, std::min(238, prefs.opacity_pct * 212 / 100)));
-        ui_fill(r, bx, by, bw, bh, {8, 16, 14, bg_a});
-        ui_stroke_round_rect(r, bx, by, bw, bh, 2, {86, 184, 154, 220});
-        ui_fill(r, bx, by, bw, 2, {118, 214, 184, 225});
+            static_cast<std::uint8_t>(std::max(110, std::min(220, prefs.opacity_pct * 176 / 100)));
+        // Soft smoky top gradient fade (no border lines)
+        constexpr int kFadeH = 22;
+        for (int row = 0; row < kFadeH; ++row) {
+            const std::uint8_t a = static_cast<std::uint8_t>((bg_a * (row + 1)) / kFadeH);
+            ui_fill(r, 0, by - kFadeH + row, kScreenW, 1, {0, 0, 0, a});
+        }
+        ui_fill(r, 0, by, kScreenW, bh, {0, 0, 0, bg_a});
 
-        const Rgba pc_fill{236, 250, 246, 255};
-        const Rgba pc_out{4, 12, 10, 255};
+        const Rgba pc_fill{248, 248, 248, 255};
+        const Rgba pc_out{0, 0, 0, 235};
+        const int pad_x = 18;
         if (!speaker.empty()) {
             const int sp_sz = std::max(11, font_sz);
-            const int sw = std::max(74, st.measure_width(speaker, sp_sz, FontKind::Title) + 20);
-            ui_fill(r, bx, by - 19, sw, 18,
-                    {12, 26, 22, static_cast<std::uint8_t>(std::min(242, bg_a + 14))});
-            ui_stroke_round_rect(r, bx, by - 19, sw, 18, 0, {86, 184, 154, 220});
-            ui_fill(r, bx, by - 19, 3, 18, {96, 206, 170, 250});
-            st.draw_outlined(bx + 11, by - 16, speaker, pc_fill, pc_out, sp_sz, FontKind::Title);
+            st.draw_outlined(bx + pad_x, by - 16, speaker, pc_fill, pc_out, sp_sz, FontKind::Title);
         }
 
-        const int pad_x = 14;
-        const int pad_y = (prefs.size == BoxSizeId::Compact) ? 9 : 11;
+        const int pad_y = (prefs.size == BoxSizeId::Compact) ? 8 : 10;
         if (is_end_msg) {
             st.draw_outlined(bx + pad_x, by + pad_y + 2, "End of converted scenario.", pc_fill, pc_out,
                              font_sz, body_kind);

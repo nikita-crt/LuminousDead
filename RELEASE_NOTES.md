@@ -1,3 +1,11 @@
+## v0.1.14
+
+- Updated the **Original** textbox style to match the real **Dead Days PC** release: full-width (`480px`) frameless smoky-black strip with soft top gradient fade, no colored border, frameless outlined speaker name, and crisp white outlined dialogue text.
+
+> **Note:** No copyrighted game files are included. Supply your own PC copy of the game.
+
+---
+
 ## v0.1.13
 
 - Added a `<= 320 KB` file-size guard before `Mix_LoadWAV()` in `play_se()` and `play_env_se()` to prevent PSP stalls and memory spikes from the 6 oversized SE files (`351–562 KB`) in `Dead Days` (`se.ypf`).
