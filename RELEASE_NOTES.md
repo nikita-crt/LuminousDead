@@ -1,3 +1,12 @@
+## v0.1.17
+
+- Windows Setup launcher now self-updates in place (downloads `.exe.new`, swaps via `.bat`, and relaunches automatically instead of downloading side-by-side or opening GitHub).
+- Synced launcher `APP_VERSION` to `0.1.17`.
+
+> **Note:** No copyrighted game files are included. Supply your own PC copy of the game.
+
+---
+
 ## v0.1.16
 
 - Replaced the inherited `Clinical White` light theme with **`Overcast Mist`** (*Rainy pine & frost*).
