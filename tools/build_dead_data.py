@@ -68,7 +68,7 @@ def build_images(cg_path: Path, out_bg: Path, out_char: Path, workers: int) -> T
         if not norm.endswith(".png") or "thumb" in norm:
             continue
         stem = Path(norm).stem.lower()
-        if norm.startswith(("cg/bg/", "cg/ev/")):
+        if norm.startswith(("cg/bg/", "cg/ev/", "cg/tip/")):
             known_bgs.add(stem)
             dst = out_bg / f"{stem}.png"
             if not dst.exists():
