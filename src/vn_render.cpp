@@ -297,7 +297,16 @@ void draw_styled_textbox(SDL_Renderer *r, const UiTheme &theme, const TextBoxPre
         // Dead Days (CLOCKUP) PC style: frameless floating white outlined text with a soft dark halo
         // tightly wrapped behind each line (no full-width opaque bottom bar) + glowing cyan ring cursor.
         bw = kScreenW - 28;
-        bh = (prefs.size == BoxSizeId::Compact) ? 58 : ((prefs.size == BoxSizeId::Large) ? 88 : 72);
+        const int pad_x = 12;
+        const int pad_y = (prefs.size == BoxSizeId::Compact) ? 6 : 8;
+        const int orig_max_lines = std::max(max_lines, 7);
+        const std::vector<std::string> lines =
+            is_end_msg ? std::vector<std::string>{} : st.wrap_px(text, bw - pad_x * 2 - 22, font_sz, body_kind);
+        const int shown_lines = is_end_msg
+                                    ? 2
+                                    : std::max(1, std::min(static_cast<int>(lines.size()), orig_max_lines));
+        const int base_bh = (prefs.size == BoxSizeId::Compact) ? 58 : ((prefs.size == BoxSizeId::Large) ? 88 : 72);
+        bh = std::max(base_bh, pad_y * 2 + shown_lines * line_h + 4);
         const int bx = 14;
         const int by = kScreenH - bh - (prefs.show_quick_bar ? 18 : 8);
         const std::uint8_t halo_a =
@@ -319,7 +328,6 @@ void draw_styled_textbox(SDL_Renderer *r, const UiTheme &theme, const TextBoxPre
 
         const Rgba pc_fill{248, 250, 252, 255};
         const Rgba pc_out{0, 0, 0, 238};
-        const int pad_x = 12;
         if (!speaker.empty()) {
             const int sp_sz = std::max(11, font_sz);
             const int sp_w = st.measure_width(speaker, sp_sz, FontKind::Title);
@@ -327,7 +335,6 @@ void draw_styled_textbox(SDL_Renderer *r, const UiTheme &theme, const TextBoxPre
             st.draw_outlined(bx + pad_x, by - 14, speaker, pc_fill, pc_out, sp_sz, FontKind::Title);
         }
 
-        const int pad_y = (prefs.size == BoxSizeId::Compact) ? 6 : 8;
         if (is_end_msg) {
             const char *l1 = "End of converted scenario.";
             const char *l2 = "Press Confirm for next scene, or Back for menu.";
@@ -339,9 +346,8 @@ void draw_styled_textbox(SDL_Renderer *r, const UiTheme &theme, const TextBoxPre
             st.draw_outlined(bx + pad_x, by + pad_y + line_h + 4, l2, {192, 232, 255, 255}, pc_out, s2,
                              body_kind);
         } else {
-            const auto lines = st.wrap_px(text, bw - pad_x * 2 - 22, font_sz, body_kind);
             std::size_t budget = visible_chars;
-            for (int i = 0; i < static_cast<int>(lines.size()) && i < max_lines; ++i) {
+            for (int i = 0; i < static_cast<int>(lines.size()) && i < orig_max_lines; ++i) {
                 if (budget == 0)
                     break;
                 const std::string &full_line = lines[static_cast<std::size_t>(i)];
