@@ -1,3 +1,11 @@
+## v0.1.16
+
+- Replaced the inherited `Clinical White` light theme with **`Overcast Mist`** (*Rainy pine & frost*).
+
+> **Note:** No copyrighted game files are included. Supply your own PC copy of the game.
+
+---
+
 ## v0.1.15
 
 - Included `cg/tip/` (`622` chat-bubble screen frames and tip overlays, e.g., `cg/tip/チャット画面/106_001.png`..) in `build_dead_data.py` so Dead Days' in-game chat screens convert and display cleanly on PSP/PC.
