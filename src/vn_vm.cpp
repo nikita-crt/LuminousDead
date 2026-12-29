@@ -47,8 +47,10 @@ enum Opcode : std::uint8_t {
     OP_LEAVE = 26,
     OP_CAMERA = 27,
     OP_TONE = 28,
+    OP_ZOOM = 29,
     OP_META_SET = 30,
     OP_META_CLEAR = 31,
+    OP_FADE_IN = 32,
 };
 
 std::string lower_str(std::string s) {
@@ -236,6 +238,8 @@ bool VnEngine::load_scenario(const std::string &stem, std::size_t start_pc, bool
         flash_active_ = false;
         cam_from_x_ = cam_from_y_ = cam_to_x_ = cam_to_y_ = 0;
         cam_start_ = -1.f;
+        zoom_from_ = zoom_to_ = 1.f;
+        zoom_start_ = -1.f;
     }
     lines_since_autosave_ = 0;
     if (auto_run)
@@ -312,6 +316,18 @@ void VnEngine::run_until_pause() {
             if (ins.args.size() >= 3)
                 set_camera(std::atoi(str(ins.args[0]).c_str()), std::atoi(str(ins.args[1]).c_str()),
                            std::atoi(str(ins.args[2]).c_str()));
+            break;
+        case OP_ZOOM:
+            if (!ins.args.empty()) {
+                const int pct = std::atoi(str(ins.args[0]).c_str());
+                const int ms = ins.args.size() >= 2 ? std::atoi(str(ins.args[1]).c_str()) : 400;
+                set_zoom(pct, ms);
+            }
+            break;
+        case OP_FADE_IN:
+            blackout_ = false;
+            if (bg_is_solid_)
+                bg_fade_active_ = false;
             break;
         case OP_TONE:
             if (!ins.args.empty())

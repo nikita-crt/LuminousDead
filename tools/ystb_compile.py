@@ -22,6 +22,8 @@ OP_FLASH = 22
 OP_ADD_SELECT = 16
 OP_START_SELECT = 17
 OP_CAMERA = 27
+OP_ZOOM = 29
+OP_FADE_IN = 32
 
 # Repeating 4-byte XOR key verified from 0x00 padding alignment in Dead Days YSTB v555.
 YSTB_KEY = bytes([0x51, 0x24, 0x1E, 0x25])
@@ -155,7 +157,12 @@ def compile_ystb(
                     emit(OP_CG, img)
                     stats["bgs"] += 1
             elif macro == "es.SP.CG.SET" and len(vals) >= 3 and vals[2][0]:
-                stem = Path(vals[2][0].replace("\\", "/")).stem.lower()
+                norm_cg = vals[2][0].replace("\\", "/").lower()
+                # Skip transparent curved eyelid/transition masks (e.g. tip/xxx01, tip/xxx02) so they
+                # never render as opaque white/grey semicircles over black screens.
+                if "tip/xxx" in norm_cg:
+                    continue
+                stem = Path(norm_cg).stem.lower()
                 if stem in known_bgs:
                     emit(OP_CLEAR_CHAR, "")
                     emit(OP_CG, stem)
@@ -189,6 +196,15 @@ def compile_ystb(
             elif macro == "MAC.FOUT":
                 emit(OP_CLEAR_CHAR, "")
                 emit(OP_BLACKOUT, "450")
+            elif macro == "MAC.FIN":
+                emit(OP_FADE_IN, "450")
+            elif macro == "es.SP.Z.SET" and len(vals) >= 3 and vals[2][1] is not None:
+                z_raw = vals[2][1]
+                z_ms = vals[3][1] if len(vals) >= 4 and vals[3][1] is not None else 400
+                if 100 <= z_raw <= 400:
+                    # Dead Days baseline z=200 (100%). Clamp >=100% so zoom-out never leaves black borders.
+                    pct = max(100, min(160, round(z_raw * 100 / 200)))
+                    emit(OP_ZOOM, str(pct), str(max(0, z_ms)))
             elif macro == "MAC.BG.CMXYZ" and len(vals) >= 4:
                 cx = vals[1][1] if vals[1][1] is not None else 0
                 cy = vals[2][1] if vals[2][1] is not None else 0

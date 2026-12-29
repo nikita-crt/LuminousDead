@@ -1,3 +1,14 @@
+## v0.1.21
+
+- **Fixed eyelid mask dome artifact:** excluded YU-RIS transparent curved overlay masks (`cg/tip/xxx*`, such as `tip/xxx01` and `tip/xxx02`) from opaque BG extraction and `OP_CG` compilation in `build_dead_data.py` and `ystb_compile.py`.
+- **Added `OP_ZOOM` & `OP_FADE_IN`:** mapped `es.SP.Z.SET` → smooth clamped `OP_ZOOM` (`100%–160%`, baseline `z=200`) and `MAC.FIN` → `OP_FADE_IN` in the VM and renderer.
+- **Added `Screen Mode` (`Original 16:10` / `Cropped` / `Stretched`):** new setting in `Settings → Display` (persisted as `aspect_mode` in `ui.cfg`, default **`Original 16:10`** = `435×272` centered pillarbox matching native `1152×720` PC proportions).
+- Synced `kVersion` and `APP_VERSION` to `0.1.21`.
+
+> **Note:** No copyrighted game files are included. Supply your own PC copy of the game.
+
+---
+
 ## v0.1.20
 
 - **Restored all 9 real interactive choices** (`ES.SEL.SET` / `ES.SEL.GO`) across `yst00206`–`yst00295`, emitting `OP_ADD_SELECT` / `OP_START_SELECT` so branching routes work properly.

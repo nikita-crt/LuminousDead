@@ -164,6 +164,22 @@ const char *box_style_name(BoxStyleId id) {
     return (id == BoxStyleId::Original) ? "PC Original" : "Luminous";
 }
 
+const char *aspect_mode_name(AspectModeId id) {
+    switch (id) {
+    case AspectModeId::Original:
+        return "Original 16:10";
+    case AspectModeId::Cropped:
+        return "Cropped";
+    default:
+        return "Stretched";
+    }
+}
+
+AspectModeId step_aspect_mode(AspectModeId current, int delta) {
+    constexpr int kN = static_cast<int>(AspectModeId::Count);
+    return static_cast<AspectModeId>((static_cast<int>(current) + delta + kN * 4) % kN);
+}
+
 BoxStyleId step_box_style(BoxStyleId current, int delta) {
     const int n = static_cast<int>(BoxStyleId::Count);
     return static_cast<BoxStyleId>((static_cast<int>(current) + delta + n) % n);
@@ -396,6 +412,7 @@ void save_ui_prefs(const std::string &data_dir, ThemeId theme, bool animate_bg, 
     out << "box_color=" << static_cast<int>(box.color) << '\n';
     out << "box_size=" << static_cast<int>(box.size) << '\n';
     out << "box_style=" << static_cast<int>(box.style) << '\n';
+    out << "aspect_mode=" << static_cast<int>(box.aspect_mode) << '\n';
     out << "screen_effects=" << (box.screen_effects ? 1 : 0) << '\n';
     out << "effects_speed=" << box.effects_speed << '\n';
     out << "text_speed=" << box.text_speed << '\n';
@@ -459,6 +476,10 @@ void load_ui_prefs(const std::string &data_dir, ThemeId &theme, bool &animate_bg
             const int v = std::atoi(line.c_str() + 10);
             if (v >= 0 && v < static_cast<int>(BoxStyleId::Count))
                 box.style = static_cast<BoxStyleId>(v);
+        } else if (line.rfind("aspect_mode=", 0) == 0) {
+            const int v = std::atoi(line.c_str() + 12);
+            if (v >= 0 && v < static_cast<int>(AspectModeId::Count))
+                box.aspect_mode = static_cast<AspectModeId>(v);
         } else if (line.rfind("screen_effects=", 0) == 0) {
             box.screen_effects = (std::atoi(line.c_str() + 15) != 0);
         } else if (line.rfind("effects_speed=", 0) == 0) {

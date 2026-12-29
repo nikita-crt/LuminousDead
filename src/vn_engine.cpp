@@ -812,6 +812,19 @@ void VnEngine::set_camera(int x, int y, int time_ms) {
                                   effects_speed_mul(textbox_prefs_.effects_speed));
 }
 
+void VnEngine::set_zoom(int pct, int time_ms) {
+    zoom_from_ = zoom_to_;
+    zoom_to_ = std::max(1.0f, std::min(1.6f, static_cast<float>(pct) / 100.f));
+    if (!textbox_prefs_.screen_effects || skip_mode_ || time_ms <= 0) {
+        zoom_from_ = zoom_to_;
+        zoom_start_ = -1.f;
+        return;
+    }
+    zoom_start_ = last_elapsed_;
+    zoom_dur_ = std::max(0.15f, static_cast<float>(time_ms) / 1000.f *
+                                    effects_speed_mul(textbox_prefs_.effects_speed));
+}
+
 void VnEngine::set_tone(const std::string &tone_type) {
     tone_type_ = lower_str(tone_type);
 }
@@ -918,6 +931,8 @@ bool VnEngine::jump_to_cg(const std::string &cg_stem) {
     tone_type_.clear();
     cam_from_x_ = cam_from_y_ = cam_to_x_ = cam_to_y_ = 0;
     cam_start_ = -1.f;
+    zoom_from_ = zoom_to_ = 1.f;
+    zoom_start_ = -1.f;
     if (!load_scenario(it->second.first, 0, false))
         return false;
 

@@ -451,7 +451,7 @@ void VnEngine::render(float elapsed, bool paused) {
     if (!paused)
         tick_playtime(elapsed);
 
-    // Smooth camera pan offset
+    // Smooth camera pan & zoom
     int cam_dx = cam_to_x_, cam_dy = cam_to_y_;
     if (cam_start_ >= 0.f) {
         const float ct = (elapsed - cam_start_) / std::max(0.05f, cam_dur_);
@@ -463,16 +463,53 @@ void VnEngine::render(float elapsed, bool paused) {
             cam_dy = cam_from_y_ + static_cast<int>((cam_to_y_ - cam_from_y_) * ease);
         }
     }
+    float zoom = zoom_to_;
+    if (zoom_start_ >= 0.f) {
+        const float zt = (elapsed - zoom_start_) / std::max(0.05f, zoom_dur_);
+        if (zt >= 1.0f)
+            zoom_start_ = -1.f;
+        else
+            zoom = zoom_from_ + (zoom_to_ - zoom_from_) * std::max(0.f, zt);
+    }
+
+    // Native Dead Days PC aspect ratio is 16:10 (1152x720):
+    //   Original 16:10 -> 435x272 centered pillarbox inside 480x272
+    //   Cropped        -> 480x300 centered vertically (fills 480x272 keeping 16:10)
+    //   Stretched      -> 480x272 fullscreen
+    int base_w = kScreenW, base_h = kScreenH;
+    int stage_x = 0, stage_y = 0, stage_w = kScreenW, stage_h = kScreenH;
+    if (textbox_prefs_.aspect_mode == AspectModeId::Original) {
+        base_w = 435;
+        base_h = kScreenH;
+        stage_x = (kScreenW - base_w) / 2;
+        stage_y = 0;
+        stage_w = base_w;
+        stage_h = base_h;
+    } else if (textbox_prefs_.aspect_mode == AspectModeId::Cropped) {
+        base_w = kScreenW;
+        base_h = 300;
+        stage_x = 0;
+        stage_y = (kScreenH - base_h) / 2;
+        stage_w = base_w;
+        stage_h = base_h;
+    }
     const int bg_margin = (cam_dx != 0 || cam_dy != 0) ? 16 : 0;
+    const int zw = static_cast<int>(std::lround((base_w + bg_margin * 2) * zoom));
+    const int zh = static_cast<int>(std::lround((base_h + bg_margin * 2) * zoom));
+    const int zx = stage_x - (zw - base_w) / 2 + cam_dx;
+    const int zy = stage_y - (zh - base_h) / 2 + cam_dy;
+    const SDL_Rect stage_clip{stage_x, std::max(0, stage_y), stage_w, std::min(kScreenH, stage_h)};
 
     auto draw_bg_layer = [&](SDL_Texture *tex, bool is_solid, SDL_Color solid, std::uint8_t alpha) {
-        SDL_Rect full{-bg_margin + cam_dx, -bg_margin + cam_dy, kScreenW + bg_margin * 2,
-                      kScreenH + bg_margin * 2};
+        SDL_Rect full{zx, zy, zw, zh};
         if (!is_solid && tex != nullptr) {
+            SDL_RenderSetClipRect(renderer_, &stage_clip);
             SDL_SetTextureAlphaMod(tex, alpha);
             SDL_RenderCopy(renderer_, tex, nullptr, &full);
+            SDL_RenderSetClipRect(renderer_, nullptr);
         } else {
-            fill(renderer_, 0, 0, kScreenW, kScreenH, solid.r, solid.g, solid.b, alpha);
+            fill(renderer_, stage_clip.x, stage_clip.y, stage_clip.w, stage_clip.h, solid.r, solid.g, solid.b,
+                 alpha);
         }
     };
 

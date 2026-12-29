@@ -261,6 +261,7 @@ class VnEngine {
     void clear_chars(const std::string &id);
     void move_char(const std::string &id, int mx, int my, int time_ms, bool leaving);
     void set_camera(int x, int y, int time_ms);
+    void set_zoom(int pct, int time_ms);
     void set_tone(const std::string &tone_type);
     void trigger_flash(const std::string &color_str, int duration_ms);
     void play_bgm(const std::string &name, int fade_ms);
@@ -349,6 +350,8 @@ class VnEngine {
 
     int cam_from_x_{}, cam_from_y_{}, cam_to_x_{}, cam_to_y_{};
     float cam_start_{-1.f}, cam_dur_{0.6f};
+    float zoom_from_{1.f}, zoom_to_{1.f};
+    float zoom_start_{-1.f}, zoom_dur_{0.45f};
     std::string tone_type_;
 
     // Flash effect

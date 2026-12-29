@@ -87,6 +87,13 @@ enum class BoxStyleId {
     Count = 2,
 };
 
+enum class AspectModeId {
+    Original = 0,  // Native 16:10 (435x272 pillarboxed on 480x272)
+    Cropped = 1,   // Fill 480x272 cropping top/bottom slightly (16:10 aspect kept)
+    Stretched = 2, // Full 480x272 stretched
+    Count = 3,
+};
+
 enum class DisplayFontId {
     OpenSans = 0,
     VeraSerif = 1,
@@ -100,6 +107,7 @@ struct TextBoxPrefs {
     BoxColorId color{BoxColorId::ThemeAuto};
     BoxSizeId size{BoxSizeId::Normal};
     BoxStyleId style{BoxStyleId::Original};
+    AspectModeId aspect_mode{AspectModeId::Original};
 
     // Classic VN config options
     bool screen_effects{true}; // enables BG crossfades, sprite fade-ins, and @Flash
@@ -180,6 +188,8 @@ int step_box_opacity(int current, int delta);
 BoxColorId step_box_color(BoxColorId current, int delta);
 BoxSizeId step_box_size(BoxSizeId current, int delta);
 const char *box_style_name(BoxStyleId id);
+const char *aspect_mode_name(AspectModeId id);
+AspectModeId step_aspect_mode(AspectModeId current, int delta);
 BoxStyleId step_box_style(BoxStyleId current, int delta);
 DisplayFontId step_display_font(DisplayFontId current, int delta);
 TextBoxPalette resolve_textbox_palette(const UiTheme &theme, const TextBoxPrefs &prefs);
