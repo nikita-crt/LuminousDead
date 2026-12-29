@@ -294,39 +294,52 @@ void draw_styled_textbox(SDL_Renderer *r, const UiTheme &theme, const TextBoxPre
     }
 
     if (prefs.style == BoxStyleId::Original) {
-        // Dead Days (CLOCKUP) PC style: full-width frameless smoky-black strip with soft top fade,
-        // frameless outlined speaker name, and crisp white outlined dialogue text.
-        bw = kScreenW;
-        bh = (prefs.size == BoxSizeId::Compact) ? 62 : ((prefs.size == BoxSizeId::Large) ? 94 : 78);
-        const int bx = 0;
-        const int by = kScreenH - bh - (prefs.show_quick_bar ? 15 : 0);
-        const std::uint8_t bg_a =
-            static_cast<std::uint8_t>(std::max(110, std::min(220, prefs.opacity_pct * 176 / 100)));
-        // Soft smoky top gradient fade (no border lines)
-        constexpr int kFadeH = 22;
-        for (int row = 0; row < kFadeH; ++row) {
-            const std::uint8_t a = static_cast<std::uint8_t>((bg_a * (row + 1)) / kFadeH);
-            ui_fill(r, 0, by - kFadeH + row, kScreenW, 1, {0, 0, 0, a});
-        }
-        ui_fill(r, 0, by, kScreenW, bh, {0, 0, 0, bg_a});
+        // Dead Days (CLOCKUP) PC style: frameless floating white outlined text with a soft dark halo
+        // tightly wrapped behind each line (no full-width opaque bottom bar) + glowing cyan ring cursor.
+        bw = kScreenW - 28;
+        bh = (prefs.size == BoxSizeId::Compact) ? 58 : ((prefs.size == BoxSizeId::Large) ? 88 : 72);
+        const int bx = 14;
+        const int by = kScreenH - bh - (prefs.show_quick_bar ? 18 : 8);
+        const std::uint8_t halo_a =
+            static_cast<std::uint8_t>(std::max(80, std::min(195, prefs.opacity_pct * 155 / 100)));
 
-        const Rgba pc_fill{248, 248, 248, 255};
-        const Rgba pc_out{0, 0, 0, 235};
-        const int pad_x = 18;
+        auto draw_text_halo = [&](int hx, int hy, int hw, int hh) {
+            if (hw <= 0)
+                return;
+            // Outer soft dark penumbra
+            ui_fill_round_rect(r, hx - 10, hy - 4, hw + 20, hh + 8, (hh + 8) / 2,
+                               {0, 0, 0, static_cast<std::uint8_t>(halo_a * 42 / 100)});
+            // Mid feather
+            ui_fill_round_rect(r, hx - 6, hy - 2, hw + 12, hh + 4, (hh + 4) / 2,
+                               {0, 0, 0, static_cast<std::uint8_t>(halo_a * 68 / 100)});
+            // Tight core behind glyph baseline
+            ui_fill_round_rect(r, hx - 3, hy, hw + 6, hh, hh / 2,
+                               {0, 0, 0, static_cast<std::uint8_t>(halo_a * 82 / 100)});
+        };
+
+        const Rgba pc_fill{248, 250, 252, 255};
+        const Rgba pc_out{0, 0, 0, 238};
+        const int pad_x = 12;
         if (!speaker.empty()) {
             const int sp_sz = std::max(11, font_sz);
-            st.draw_outlined(bx + pad_x, by - 16, speaker, pc_fill, pc_out, sp_sz, FontKind::Title);
+            const int sp_w = st.measure_width(speaker, sp_sz, FontKind::Title);
+            draw_text_halo(bx + pad_x, by - 14, sp_w, sp_sz + 3);
+            st.draw_outlined(bx + pad_x, by - 14, speaker, pc_fill, pc_out, sp_sz, FontKind::Title);
         }
 
-        const int pad_y = (prefs.size == BoxSizeId::Compact) ? 8 : 10;
+        const int pad_y = (prefs.size == BoxSizeId::Compact) ? 6 : 8;
         if (is_end_msg) {
-            st.draw_outlined(bx + pad_x, by + pad_y + 2, "End of converted scenario.", pc_fill, pc_out,
-                             font_sz, body_kind);
-            st.draw_outlined(bx + pad_x, by + pad_y + line_h + 4,
-                             "Press Confirm for next scene, or Back for menu.", {198, 226, 248, 255}, pc_out,
-                             std::max(10, font_sz - 1), body_kind);
+            const char *l1 = "End of converted scenario.";
+            const char *l2 = "Press Confirm for next scene, or Back for menu.";
+            draw_text_halo(bx + pad_x, by + pad_y + 2, st.measure_width(l1, font_sz, body_kind),
+                           font_sz + 3);
+            st.draw_outlined(bx + pad_x, by + pad_y + 2, l1, pc_fill, pc_out, font_sz, body_kind);
+            const int s2 = std::max(10, font_sz - 1);
+            draw_text_halo(bx + pad_x, by + pad_y + line_h + 4, st.measure_width(l2, s2, body_kind), s2 + 3);
+            st.draw_outlined(bx + pad_x, by + pad_y + line_h + 4, l2, {192, 232, 255, 255}, pc_out, s2,
+                             body_kind);
         } else {
-            const auto lines = st.wrap_px(text, bw - pad_x * 2 - 14, font_sz, body_kind);
+            const auto lines = st.wrap_px(text, bw - pad_x * 2 - 22, font_sz, body_kind);
             std::size_t budget = visible_chars;
             for (int i = 0; i < static_cast<int>(lines.size()) && i < max_lines; ++i) {
                 if (budget == 0)
@@ -335,11 +348,14 @@ void draw_styled_textbox(SDL_Renderer *r, const UiTheme &theme, const TextBoxPre
                 const int ly = by + pad_y + i * line_h;
                 if (budget >= full_line.size()) {
                     budget -= full_line.size();
+                    const int lw = st.measure_width(full_line, font_sz, body_kind);
+                    draw_text_halo(bx + pad_x, ly, lw, font_sz + 3);
                     st.draw_outlined(bx + pad_x, ly, full_line, pc_fill, pc_out, font_sz, body_kind);
                 } else {
                     const std::size_t snap = utf8_snap_len(full_line, budget);
                     const int clip_w = st.measure_width(full_line.substr(0, snap), font_sz, body_kind);
                     if (clip_w > 0) {
+                        draw_text_halo(bx + pad_x, ly, clip_w, font_sz + 3);
                         st.draw_outlined_clipped(bx + pad_x, ly, full_line, pc_fill, pc_out, clip_w, font_sz,
                                                  body_kind);
                     }
@@ -348,9 +364,13 @@ void draw_styled_textbox(SDL_Renderer *r, const UiTheme &theme, const TextBoxPre
             }
         }
         if (show_advance_prompt) {
-            const int ay = by + bh - 12 + static_cast<int>(std::sin(elapsed * 4.2f) * 1.5f);
-            ui_fill(r, bx + bw - 18, ay, 9, 2, {158, 214, 255, 245});
-            ui_fill(r, bx + bw - 15, ay + 3, 6, 2, {220, 240, 255, 235});
+            // Authentic Dead Days PC advance cursor: glowing cyan ring in the bottom-right corner.
+            const float pulse = 0.65f + 0.35f * (0.5f + 0.5f * std::sin(elapsed * 5.0f));
+            const int cx = kScreenW - 14;
+            const int cy = kScreenH - (prefs.show_quick_bar ? 24 : 14);
+            ui_fill_circle(r, cx, cy, 6, {0, 224, 255, static_cast<std::uint8_t>(48 * pulse)});
+            ui_fill_circle(r, cx, cy, 5, {38, 240, 255, static_cast<std::uint8_t>(235 * pulse)});
+            ui_fill_circle(r, cx, cy, 3, {10, 18, 24, 220});
         }
         return;
     }

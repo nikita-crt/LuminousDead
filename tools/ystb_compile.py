@@ -19,11 +19,14 @@ OP_SE = 9
 OP_BLACKOUT = 11
 OP_CHANGE = 12
 OP_FLASH = 22
+OP_ADD_SELECT = 16
+OP_START_SELECT = 17
+OP_CAMERA = 27
 
 # Repeating 4-byte XOR key verified from 0x00 padding alignment in Dead Days YSTB v555.
 YSTB_KEY = bytes([0x51, 0x24, 0x1E, 0x25])
 
-SPEAKER_RE = re.compile(r'^([A-Za-z][A-Za-z0-9 .\'\-]{0,24}):\s*(.+)$')
+SPEAKER_RE = re.compile(r'^([^:\r\n]{1,40}?):\s*(.+)$')
 
 
 class StrTab:
@@ -62,8 +65,9 @@ def clean_str(s: str) -> str:
         .replace("\u2018", "'")
         .replace("\u2019", "'")
         .replace("\u2026", "...")
-        .replace("\u2014", "--")
-        .replace("==", "--")
+        .replace("\u2014", "—")
+        .replace("==", "—")
+        .replace("--", "—")
         .replace("\u2013", "-")
         .replace("\u00a0", " ")
         .replace("\u3000", " ")
@@ -114,8 +118,9 @@ def compile_ystb(
 
     st = StrTab()
     ops: List[Tuple[int, List[int]]] = []
-    stats = {"lines": 0, "voices": 0, "bgs": 0, "chars": 0, "bgm": 0, "se": 0}
+    stats = {"lines": 0, "voices": 0, "bgs": 0, "chars": 0, "bgm": 0, "se": 0, "choices": 0}
     pending_voice = ""
+    pending_sel_targets: List[str] = []
     hitret_id = 1
     last_scene_label = ""
     apos = 0
@@ -184,6 +189,29 @@ def compile_ystb(
             elif macro == "MAC.FOUT":
                 emit(OP_CLEAR_CHAR, "")
                 emit(OP_BLACKOUT, "450")
+            elif macro == "MAC.BG.CMXYZ" and len(vals) >= 4:
+                cx = vals[1][1] if vals[1][1] is not None else 0
+                cy = vals[2][1] if vals[2][1] is not None else 0
+                emit(OP_CAMERA, str(cx), str(cy), "450")
+            elif macro == "ES.SEL.GO":
+                pending_sel_targets = [
+                    (v[0] or "").strip() for v in vals[1:]
+                ]
+            elif macro == "ES.SEL.SET":
+                opts = [
+                    (v[0] or "").strip() for v in vals[1:]
+                ]
+                added = 0
+                for idx_c, opt in enumerate(opts):
+                    if not opt:
+                        continue
+                    hint = pending_sel_targets[idx_c] if idx_c < len(pending_sel_targets) else ""
+                    emit(OP_ADD_SELECT, opt, hint)
+                    added += 1
+                pending_sel_targets = []
+                if added > 0:
+                    emit(OP_START_SELECT, "")
+                    stats["choices"] += 1
             elif macro == "es.MakeLog" and len(vals) >= 2 and vals[1][0]:
                 m = re.search(r"GO\(([^)]+)\)", vals[1][0])
                 if m:
@@ -197,9 +225,15 @@ def compile_ystb(
             speaker = ""
             line = text
             ms = SPEAKER_RE.match(text)
-            if ms:
-                speaker = ms.group(1).strip()
-                line = ms.group(2).strip()
+            if ms and (line.startswith('"') or "\uff0f" in ms.group(1) or ms.group(1).strip().startswith("?") or ms.group(2).strip().startswith(('"', "'", "("))):
+                raw_sp = ms.group(1).strip()
+                # YU-RIS Dead Days uses "DisplayName／InternalName:dialogue" (spoiler-free PC display name).
+                if "\uff0f" in raw_sp:
+                    speaker = raw_sp.split("\uff0f", 1)[0].strip()
+                elif len(raw_sp) <= 28 and re.match(r"^[?\uff1fA-Za-z][?\uff1fA-Za-z0-9 .'\-/]*$", raw_sp):
+                    speaker = raw_sp
+                if speaker:
+                    line = ms.group(2).strip()
             emit(OP_TEXT, speaker, pending_voice, line)
             emit(OP_HITRET, str(hitret_id))
             hitret_id += 1

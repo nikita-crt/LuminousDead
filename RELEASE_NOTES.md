@@ -1,3 +1,15 @@
+## v0.1.20
+
+- **Restored all 9 real interactive choices** (`ES.SEL.SET` / `ES.SEL.GO`) across `yst00206`–`yst00295`, emitting `OP_ADD_SELECT` / `OP_START_SELECT` so branching routes work properly.
+- **Fixed spoiler-free speaker parsing** (`DisplayName／InternalName:dialogue` → displays only the PC display name such as `???`, `Fashion Disaster`, `Big Tits`, `Sketchy Bastard`, `Teru` without leaking internal names).
+- **Authentic *Dead Days* PC textbox & cursor (`Original` style):** replaced the heavy full-width dark bottom strip with frameless floating white outlined text + tight dark halo glow behind each line, and replaced the inherited *Totono* horizontal bars with the **glowing cyan ring (`◯`)** advance cursor.
+- **Camera & typography:** mapped `MAC.BG.CMXYZ` → `OP_CAMERA` and preserved native UTF-8 `em-dash` (`—`) across `136` dialogue lines.
+- **UI & version sync:** synced `kVersion` (`0.1.8` → `0.1.20`) and `APP_VERSION` (`0.1.20`), and fixed `Optional Add-Ons` scene count (`453` → **`210 Scenes`**).
+
+> **Note:** No copyrighted game files are included. Supply your own PC copy of the game.
+
+---
+
 ## v0.1.19
 
 - Fixed Windows self-updater asset lookup to download and extract `<Game>-Windows-and-PSP.zip` (replacing `<Game>Setup.exe` + `EBOOT.PBP` in place and relaunching automatically).

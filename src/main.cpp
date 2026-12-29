@@ -66,7 +66,7 @@ namespace {
 
 constexpr int kScreenW = 480;
 constexpr int kScreenH = 272;
-constexpr const char *kVersion = "0.1.8";
+constexpr const char *kVersion = "0.1.20";
 
 // Lightweight crash log + unclean-exit breadcrumb (works on PSP, Linux & Windows).
 // Keeps crash.log at <data_dir>/crash.log and tracks last state in <data_dir>/last_session.txt.
@@ -2537,7 +2537,7 @@ int main(int argc, char **argv) {
                     has_voices ? "Voice Acting (voice.pak):   Installed"
                                : "Voice Acting (voice.pak):   Missing",
                     has_voices ? t.mint : t.gold, 11, lr::FontKind::Title);
-            st.draw(42, 124, "Full Story (453 Scenes):    Installed", t.mint, 11, lr::FontKind::Title);
+            st.draw(42, 124, "Full Story (210 Scenes):    Installed", t.mint, 11, lr::FontKind::Title);
             lr::ui_draw_lace_divider(renderer, 36, 152, 408, t.divider, t.accent);
             st.draw(38, 164, "Want voices? Run LuminousDeadSetup on PC/Linux,", t.muted, 10,
                     lr::FontKind::Body);

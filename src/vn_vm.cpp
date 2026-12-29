@@ -85,6 +85,43 @@ bool is_event_cg_name(const std::string &lower_name) {
     return lower_name.rfind("sp", 0) == 0 || lower_name.rfind("cg", 0) == 0;
 }
 
+std::string normalize_em_dash(std::string s) {
+    // Preserve UTF-8 em-dash (\xE2\x80\x94) while sanitizing other control chars.
+    std::string out;
+    out.reserve(s.size());
+    for (std::size_t i = 0; i < s.size();) {
+        const unsigned char c = static_cast<unsigned char>(s[i]);
+        if (i + 2 < s.size() && c == 0xE2 && static_cast<unsigned char>(s[i + 1]) == 0x80 &&
+            static_cast<unsigned char>(s[i + 2]) == 0x94) {
+            out += "\xE2\x80\x94";
+            i += 3;
+        } else if (c >= 0x20 && c < 0x7F) {
+            out += static_cast<char>(c);
+            ++i;
+        } else if (c >= 0xC0) {
+            // Decode UTF-8 multi-byte codepoints: map common smart punctuation cleanly.
+            if (i + 2 < s.size() && c == 0xE2 && static_cast<unsigned char>(s[i + 1]) == 0x80) {
+                const unsigned char b2 = static_cast<unsigned char>(s[i + 2]);
+                if (b2 == 0x98 || b2 == 0x99)
+                    out += '\'';
+                else if (b2 == 0x9C || b2 == 0x9D)
+                    out += '"';
+                else if (b2 == 0xA6)
+                    out += "...";
+                else if (b2 == 0x93)
+                    out += '-';
+                i += 3;
+            } else {
+                const std::size_t step = (c >= 0xF0) ? 4 : ((c >= 0xE0) ? 3 : 2);
+                i += step;
+            }
+        } else {
+            ++i;
+        }
+    }
+    return out;
+}
+
 } // namespace
 
 const std::string &VnEngine::str(std::uint32_t id) const {
@@ -226,7 +263,7 @@ void VnEngine::run_until_pause() {
             if (ins.args.size() >= 3) {
                 speaker_ = to_ascii_safe(str(ins.args[0]));
                 voice_ = str(ins.args[1]);
-                line_ = to_ascii_safe(str(ins.args[2]));
+                line_ = normalize_em_dash(str(ins.args[2]));
                 mark_line_read(current_scenario_, pc_, line_);
                 push_backlog(speaker_, voice_, line_, current_scenario_, pc_);
                 capture_rollback();
