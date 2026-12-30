@@ -1,3 +1,14 @@
+## v0.1.25
+
+- **Fixed `char_slot_key()` character collisions (`src/vn_engine.cpp`):** parses YU-RIS `st_*` character identifiers cleanly (`st_man` vs `st_mao`, `st_air` vs `st_ano`, `st_jip` vs `st_jur`) so distinct characters no longer overwrite each other on stage.
+- **PSP GU safety (`src/vn_engine.cpp`):** added `clamp_char_surface()` width guard (`<= 480 px`) and `std::stable_sort` for deterministic sprite Z-order.
+- No script rebuild required — just update **`EBOOT.PBP`** (via Luminous Hub or GitHub Releases).
+- Synced `kVersion` and `APP_VERSION` to **`0.1.25`**.
+
+> **Note:** No copyrighted game files are included. Supply your own PC copy of the game.
+
+---
+
 ## v0.1.24
 
 - **Setup Launcher reliability & Windows/Linux polish (`tools/setup_gui.py`, `tools/setup_base.py`):**
