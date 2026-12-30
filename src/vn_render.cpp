@@ -481,6 +481,19 @@ void VnEngine::render(float elapsed, bool paused) {
         else
             zoom = zoom_from_ + (zoom_to_ - zoom_from_) * std::max(0.f, zt);
     }
+    if (textbox_prefs_.screen_effects && shake_amp_ > 0) {
+        if (shake_start_ < 0.f)
+            shake_start_ = elapsed;
+        const float st_t = (elapsed - shake_start_) / std::max(0.05f, shake_dur_);
+        if (st_t >= 1.0f) {
+            shake_amp_ = 0;
+            shake_start_ = -1.f;
+        } else {
+            const float decay = 1.f - std::max(0.f, st_t);
+            cam_dx += static_cast<int>(std::sin(elapsed * 62.f) * static_cast<float>(shake_amp_) * decay);
+            cam_dy += static_cast<int>(std::cos(elapsed * 54.f) * static_cast<float>(shake_amp_) * decay * 0.6f);
+        }
+    }
 
     // Native Dead Days PC aspect ratio is 16:10 (1152x720):
     //   Original 16:10 -> 435x272 centered pillarbox inside 480x272

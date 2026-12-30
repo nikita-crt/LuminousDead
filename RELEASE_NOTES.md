@@ -1,3 +1,13 @@
+## v0.1.28
+
+- **Real YU-RIS choice branching via `ysl.ybn` (`tools/ystb_compile.py`, `tools/build_dead_data.py`):** parses `YSLB` label tables inside `bn.ypf` so all 9 `ES.SEL.SET` / `ES.SEL.GO` choices emit real `OP_IF ChkSelect(k)` branches, inline `OP_JUMP` skips (`GOTO` op=42), and cross-file `OP_CHANGE` targets (`0` invalid jumps across all 210 scenarios). Also preserves voice cues when `known_voices` is empty during script rebuilds.
+- **Native `OP_SHAKE` engine support + bytecode FX (`src/vn_engine.hpp`, `src/vn_vm.cpp`, `src/vn_render.cpp`, `tools/ystb_compile.py`):** wired decaying deferred-clock `OP_SHAKE = 33` into the C++ VM/renderer and compiled `es.SP.QX/QY.SET` -> `OP_SHAKE` (94 shakes), `es.SP.X/Y.SET` -> `OP_CAMERA` (1,389 cameras), and `es.SP.Z.SET` -> `OP_ZOOM` (2,868 zooms).
+- **Converter sprite width cap (`tools/build_dead_data.py`):** `resize_char()` now scales by `min(272/h, 480/w)` so wide sprites never exceed PSP GU bounds.
+- **Authentic em-dash rendering (`src/vn_engine.cpp`):** `to_ascii_safe()` now preserves `U+2014` (`—`) and `U+2015` (`―`) as UTF-8 em-dashes.
+- **Upgrade tip:** Update **`EBOOT.PBP`** and run **Rebuild Scripts** in Luminous Hub (`v0.2.5+`) to apply real choices, shakes, camera pans, and preserved voices.
+
+---
+
 ## v0.1.27
 
 - **Deferred FX clocks & responsive transitions (`src/vn_engine.cpp`, `src/vn_vm.cpp`, `src/vn_render.cpp`):** defers `bg_fade`, `flash`, `camera`, `zoom`, `shake`, `char_fade`, `move_char`, and `trans_start` until the first rendered frame (`-1.f`/`-2.f`) so Memory Stick I/O never eats animations; pauses typewriter/Auto Mode during active transitions and lets Confirm (`X`) finish transitions immediately without skipping unread dialogue.

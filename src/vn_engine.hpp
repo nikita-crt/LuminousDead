@@ -353,6 +353,8 @@ class VnEngine {
     float cam_start_{-1.f}, cam_dur_{0.6f};
     float zoom_from_{1.f}, zoom_to_{1.f};
     float zoom_start_{-1.f}, zoom_dur_{0.45f};
+    float shake_start_{-1.f}, shake_dur_{0.35f};
+    int shake_amp_{0};
     std::string tone_type_;
 
     // Flash effect
