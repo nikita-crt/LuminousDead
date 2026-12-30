@@ -19,6 +19,8 @@ Bring your legal PC copy of **Dead Days** (YU-RIS `YPF v500`) to **PSP**, **PPSS
 >
 > *Dead Days* is an extreme adult horror visual novel (**18+ / NSFW**) containing sexually explicit scenes, **graphic violence, gore, and deeply disturbing psychological themes**.
 >
+**Supported PC version:** *Dead Days* — PC MangaGamer Windows edition (YU-RIS `YPF v500`).
+
 > This repository contains **ZERO copyrighted, NSFW, or explicit game content** — only original MIT-licensed engine code, conversion tools, open-source fonts, documentation, and original branding. You must supply your own legally obtained PC copy to build and run it.
 
 ---
